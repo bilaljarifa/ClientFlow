@@ -35,6 +35,7 @@ Check off a lesson after the learner practices it and confirms readiness to cont
 - Built the [Laravel backend](../backend/README.md) with Sanctum login and logout, freelancer account creation and client CRUD. Feature tests exercise owner isolation, disabled accounts and deletion protection for clients with projects. The local API uses SQLite while the existing MySQL service requires sign-in.
 - Added project creation, listing and updates under each client. Feature tests cover Omar's two projects, saved status and due dates, and access checks for both the freelancer and the client in the URL.
 - Added the project task board API. A freelancer can add tasks, move them between columns, and reorder them within a column. Feature tests reload the board after moves and check owner, client and project access.
+- Added freelancer-only draft invoices per project, with ordered line items, due dates, exact totals and atomic edits. Issuing invoices, PDF export and recording payments are upcoming steps.
 
 ## Environment inspection · 14 December 2026
 

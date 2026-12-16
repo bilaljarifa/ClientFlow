@@ -51,3 +51,20 @@ The board URL is `/api/clients/{client}/projects/{project}/tasks`. All three end
 | PATCH the board URL followed by `/{task}/move` | Moves the task to the supplied `status` and final zero-based `position`. |
 
 For example, create a task with `{"title":"Send proofs"}`. To move it to the top of Done, send `{"status":"done","position":0}` to its move endpoint. To reorder a task within Done, send the same status with the desired final position. A position beyond the end of the destination column returns HTTP 422 and preserves the saved board.
+
+### Draft invoices
+
+Use `/api/clients/{client}/projects/{project}/invoices` with the owning freelancer's bearer token. `GET` lists the project's invoices in pages of 25. `POST` creates a draft with a generated invoice number. An empty JSON object creates an empty draft.
+
+```json
+{
+  "due_date": "2027-01-31",
+  "items": [
+    {"description": "Logo concepts", "quantity": 2, "unit_price": "500.00"}
+  ]
+}
+```
+
+This example returns a line total and invoice total of `"1000.00"`. Quantities and unit prices are positive whole units. All amounts in responses use decimal strings with two places. The workspace currency is MAD, configured in `config/billing.php` and recorded on each invoice at creation.
+
+Append `/{invoice}` to read an invoice with `GET` or edit a draft with `PATCH`. Omitted fields keep their values. An `items` array replaces the full list in order, and an empty array clears it. Set `due_date` to `null` to remove the deadline. An invalid update returns HTTP 422 and preserves the draft. An attempt to edit an issued invoice returns HTTP 409.

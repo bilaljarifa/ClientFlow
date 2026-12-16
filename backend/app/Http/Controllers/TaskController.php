@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\Task;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +14,7 @@ class TaskController extends Controller
 {
     public function index(Request $request, string $client, string $project): JsonResponse
     {
-        $board = $this->ownedProject($request, $client, $project)->firstOrFail();
+        $board = Project::ownedByClient($request->user(), $client, $project)->firstOrFail();
         $tasks = $board->tasks()->orderBy('position')->orderBy('id')->get()->groupBy('status');
         $columns = [];
         foreach (Task::STATUSES as $status) {
@@ -29,7 +28,7 @@ class TaskController extends Controller
     {
         return DB::transaction(function () use ($request, $client, $project) {
             // Lock the project even when the destination column has no tasks yet.
-            $board = $this->ownedProject($request, $client, $project)->lockForUpdate()->firstOrFail();
+            $board = Project::ownedByClient($request->user(), $client, $project)->lockForUpdate()->firstOrFail();
             $input = $request->validate([
                 'title' => ['required', 'string', 'max:255'],
                 'due_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:1000-01-01'],
@@ -48,7 +47,7 @@ class TaskController extends Controller
     public function move(Request $request, string $client, string $project, string $task): JsonResponse
     {
         return DB::transaction(function () use ($request, $client, $project, $task) {
-            $board = $this->ownedProject($request, $client, $project)->lockForUpdate()->firstOrFail();
+            $board = Project::ownedByClient($request->user(), $client, $project)->lockForUpdate()->firstOrFail();
             $card = $board->tasks()->findOrFail($task);
             $input = $request->validate([
                 'status' => ['required', Rule::in(Task::STATUSES)],
@@ -71,11 +70,5 @@ class TaskController extends Controller
 
             return response()->json(['data' => $card]);
         }, 3);
-    }
-
-    private function ownedProject(Request $request, string $client, string $project): Builder
-    {
-        return Project::whereKey($project)->where('client_id', $client)
-            ->whereIn('client_id', $request->user()->clients()->select('clients.id'));
     }
 }
