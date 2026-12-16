@@ -1,6 +1,6 @@
 # ClientFlow API
 
-The Laravel 12 backend supports bearer-token login, client management and project tracking. Each freelancer can manage their own clients and track each client's projects. A client with a project stays on record.
+The Laravel 12 backend supports bearer-token login, client management, project tracking and a Kanban board for each project. Each freelancer can manage their own clients and track each client's projects. A client with a project stays on record.
 
 ## Local setup
 
@@ -39,3 +39,15 @@ To open Omar's logo project, send `{"name":"Logo design"}` to the project collec
 For example, a request to `GET /api/clients` enters through `routes/api.php`. Sanctum resolves the bearer token, middleware checks the account status and role, and `ClientController::index` queries the signed-in user's clients. The API returns the page as JSON.
 
 Run `php artisan test` for the in-memory SQLite feature tests and `php artisan route:list --path=api` to inspect the endpoints.
+
+### Project task board
+
+The board URL is `/api/clients/{client}/projects/{project}/tasks`. All three endpoints require an active freelancer who owns the client.
+
+| Request | Result |
+| --- | --- |
+| GET the board URL | Returns all tasks in `data.todo`, `data.in_progress` and `data.done`, in saved order. Empty columns return empty arrays. |
+| POST to the board URL | Appends a task to the chosen column. Send a required `title`, an optional `status` (defaults to `todo`) and an optional `due_date` in YYYY-MM-DD format. |
+| PATCH the board URL followed by `/{task}/move` | Moves the task to the supplied `status` and final zero-based `position`. |
+
+For example, create a task with `{"title":"Send proofs"}`. To move it to the top of Done, send `{"status":"done","position":0}` to its move endpoint. To reorder a task within Done, send the same status with the desired final position. A position beyond the end of the destination column returns HTTP 422 and preserves the saved board.
