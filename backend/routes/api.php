@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\InvoiceIssueController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\TaskController;
@@ -16,6 +18,7 @@ Route::pattern('invoice', '[0-9]+');
 Route::post('login', [SessionController::class, 'store'])->middleware('throttle:5,1');
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('logout', [SessionController::class, 'destroy']);
+    Route::get('notifications', [NotificationController::class, 'index']);
     Route::middleware(RequireActiveFreelancer::class)->group(function () {
         Route::apiResource('clients', ClientController::class);
         Route::apiResource('clients.projects', ProjectController::class)
@@ -25,6 +28,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/', [InvoiceController::class, 'store']);
             Route::get('{invoice}', [InvoiceController::class, 'show']);
             Route::patch('{invoice}', [InvoiceController::class, 'update']);
+            Route::post('{invoice}/issue', [InvoiceIssueController::class, 'issue']);
+            Route::get('{invoice}/pdf', [InvoiceIssueController::class, 'pdf']);
         });
         Route::prefix('clients/{client}/projects/{project}/tasks')->group(function () {
             Route::get('/', [TaskController::class, 'index']);

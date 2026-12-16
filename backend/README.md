@@ -68,3 +68,13 @@ Use `/api/clients/{client}/projects/{project}/invoices` with the owning freelanc
 This example returns a line total and invoice total of `"1000.00"`. Quantities and unit prices are positive whole units. All amounts in responses use decimal strings with two places. The workspace currency is MAD, configured in `config/billing.php` and recorded on each invoice at creation.
 
 Append `/{invoice}` to read an invoice with `GET` or edit a draft with `PATCH`. Omitted fields keep their values. An `items` array replaces the full list in order, and an empty array clears it. Set `due_date` to `null` to remove the deadline. An invalid update returns HTTP 422 and preserves the draft. An attempt to edit an issued invoice returns HTTP 409.
+
+### Issue an invoice and export a PDF
+
+From the owning freelancer's account, send `POST` to the invoice URL followed by `/issue`. The invoice needs at least one line and the client needs a billing name and address. The API captures those details and the issue time, and locks the invoice and its lines against further edits. Repeating the request returns the same issued invoice.
+
+Send `GET` to the invoice URL followed by `/pdf` to download the issued invoice. The PDF uses the saved billing details, quantities, unit prices and totals. A draft returns HTTP 409.
+
+Issuing an invoice to a client linked to an active portal account creates an inbox entry for that account and queues a plain-text email. Signed-in active users can read their own paginated inbox with `GET /api/notifications`. Unlinked clients can still be billed.
+
+Run `php artisan queue:work database` to process the mail queue. The default local mailer writes messages to the application log. Use the application database for the database queue so the invoice, notification and mail job commit in one transaction.
