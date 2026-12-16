@@ -1,6 +1,6 @@
 # ClientFlow API
 
-The Laravel 12 backend supports bearer-token login and client management. Each freelancer can list, create, view, edit and delete their own clients. A client with a project stays on record.
+The Laravel 12 backend supports bearer-token login, client management and project tracking. Each freelancer can manage their own clients and track each client's projects. A client with a project stays on record.
 
 ## Local setup
 
@@ -29,6 +29,12 @@ Send JSON to `POST /api/login` with `email` and `password`. Use the returned tok
 | GET | /api/clients/{id} | Read one owned client |
 | PATCH | /api/clients/{id} | Update the supplied fields |
 | DELETE | /api/clients/{id} | Delete an unused client, or return 409 if a project depends on it |
+| GET | /api/clients/{client}/projects | List the client's projects, 25 per page |
+| POST | /api/clients/{client}/projects | Create a project for the client |
+| GET | /api/clients/{client}/projects/{project} | Read a project belonging to the client |
+| PATCH | /api/clients/{client}/projects/{project} | Edit the name, status or due date |
+
+To open Omar's logo project, send `{"name":"Logo design"}` to the project collection for Omar's client ID. The status defaults to `planned`. Send `{"status":"in_progress","due_date":"2027-01-15"}` to the returned project's URL to start work and set a deadline. Use `completed` to finish the project or `null` to clear the due date.
 
 For example, a request to `GET /api/clients` enters through `routes/api.php`. Sanctum resolves the bearer token, middleware checks the account status and role, and `ClientController::index` queries the signed-in user's clients. The API returns the page as JSON.
 
