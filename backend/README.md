@@ -1,0 +1,35 @@
+# ClientFlow API
+
+The Laravel 12 backend supports bearer-token login and client management. Each freelancer can list, create, view, edit and delete their own clients. A client with a project stays on record.
+
+## Local setup
+
+Run these commands from the `backend` folder in PowerShell with PHP 8.2+, PDO SQLite and Composer installed. On a fresh checkout, create the local environment file and database once.
+
+```powershell
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+New-Item -ItemType File database/database.sqlite
+php artisan migrate
+php artisan clientflow:freelancer you@example.com
+php artisan serve
+```
+
+The account command prompts for your name and password. SQLite keeps the default setup self-contained. To use MySQL, configure `DB_CONNECTION=mysql` and the connection fields in `.env`, then run migrations against a fresh application database such as `clientflow_app`. The standalone SQL exercises use their own `clientflow` database.
+
+## API
+
+Send JSON to `POST /api/login` with `email` and `password`. Use the returned token in the `Authorization: Bearer <token>` header. Tokens expire after one day. `POST /api/logout` revokes the current token.
+
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | /api/clients | Paginated clients owned by the signed-in freelancer |
+| POST | /api/clients | Create a client with a required display_name and optional contact_email and billing_address |
+| GET | /api/clients/{id} | Read one owned client |
+| PATCH | /api/clients/{id} | Update the supplied fields |
+| DELETE | /api/clients/{id} | Delete an unused client, or return 409 if a project depends on it |
+
+For example, a request to `GET /api/clients` enters through `routes/api.php`. Sanctum resolves the bearer token, middleware checks the account status and role, and `ClientController::index` queries the signed-in user's clients. The API returns the page as JSON.
+
+Run `php artisan test` for the in-memory SQLite feature tests and `php artisan route:list --path=api` to inspect the endpoints.

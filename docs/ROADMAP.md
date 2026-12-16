@@ -29,6 +29,11 @@ Check off a lesson after the learner practices it and confirms readiness to cont
 - [ ] **Phase 11 · Testing, optimization and security** — Test financial rules and access boundaries, then measure and tune slow queries.
 - [ ] **Phase 12 · GitHub and deployment** — Publish the portfolio repository and deploy the working application.
 
+## Implementation progress
+
+- Verified the complete SQL schema on an isolated MySQL 8.0.44 instance. It created ten tables and twelve foreign keys. Omar's project query returned `Omar / Logo design / planned`, and the transaction rolled back its sample records.
+- Built the [Laravel backend](../backend/README.md) with Sanctum login and logout, freelancer account creation and client CRUD. Feature tests exercise owner isolation, disabled accounts and deletion protection for clients with projects. The local API uses SQLite while the existing MySQL service requires sign-in.
+
 ## Environment inspection · 14 December 2026
 
 | Component | Observed locally |
